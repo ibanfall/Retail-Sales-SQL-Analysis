@@ -2,17 +2,20 @@
 
 ## Background and Overview
 
-This project analyzes about 4,300 raw e-commerce orders from an Indian online retailer, covering five regions and seven product categories from 2020 to 2024. Using SQL in BigQuery, I cleaned an intentionally messy dataset and answered five business questions on sales trends, product and regional performance, discounting, customer segments, and returns.
+An online retailer based in India recorded about 4,300 raw orders across five regions and seven product categories from 2020 to 2024. To better understand customer behavior and find opportunities to grow revenue, this project uses SQL in BigQuery to clean the raw data and evaluate sales and profit trends, product and regional performance, discount effects, customer segments, and return rates.
 
-Analysis areas:
+The analysis focuses on the following areas:
 
-- **Sales Performance**: yearly and seasonal trends in sales and profit.
-- **Product and Regional Performance**: which categories, products, and regions drive sales and profit, and at what margin.
-- **Discounts and Customers**: how discount levels relate to margin and order value, who buys, and how often they return.
-- **Operations**: return rates by category and shipping time versus satisfaction.
+- **Sales Performance**: yearly and seasonal trends in sales and profit, and the best and worst periods.
+- **Product and Regional Performance**: the categories, products, and regions that contribute the most to sales and profit, and whether top sellers also earn the best margins.
+- **Discounts and Customers**: how discount levels affect profit margin and order value, which customer segments buy the most, and how many customers reorder.
+- **Operations**: return rates by product category and whether shipping time relates to customer satisfaction.
 
 The Kaggle dataset can be found [here](https://www.kaggle.com/datasets/satyakidas07/retail-sales-dataset)  
 The SQL files are in the [`sql`](sql/) folder (see [Query Showcase](#query-showcase)).
+
+> [!NOTE]
+> The dataset is synthetic and was created for practice, so the findings demonstrate the analysis approach rather than real retail performance.
 
 <br/>
 
@@ -70,21 +73,19 @@ The raw data was cleaned in BigQuery and saved as `sales_clean`. Counts below ar
 | Negative `shipping_cost`                                  | 2               | Kept, flagged `Invalid`                      |
 | Invalid `days_to_ship` (< 0 or > 21)                      | 11              | Kept, flagged `Invalid`                      |
 
-Age-group and shipping analyses use only rows flagged `Valid`. Sales and profit totals include all order statuses.
-
 <br/>
 
 ## Executive Summary
 
-The business generated **₹264.27M in sales** and **₹49.52M in profit** (18.74% margin) from **4,200 orders** between 2020 and 2024.
+The business generated **₹231.16M in sales** and **₹42.76M in profit** (18.50% margin) from **4,066 orders** between 2020 and 2024.
 
-- **Trend:** Sales peaked in 2023 (₹64.53M) and fell 21.45% in 2024. Margin slipped from about 19.5% in 2020-21 to 17.66% in 2023. Order counts stayed flat, so the swings come from order value.
-- **Seasonality:** January and April to August are the strongest months. October to December and February are the weakest.
-- **Categories:** Electronics is 58.90% of sales but only 38.59% of profit (12.28% margin). Furniture delivers 32.32% of profit at a 28.22% margin.
-- **Regions:** South leads with 27.82% of sales. Margins differ by under 2.5 points across regions.
-- **Discounts:** Deeper discounts did not lift order value or quantity, and the 31-40% band has the lowest profit per order.
+- **Trend:** Sales peaked in 2024 (₹50.34M), while profit peaked in 2022 (₹9.40M). Sales declined 5.59% in 2023 before recovering 7.34% in 2024. Annual margins remained relatively stable, ranging from 17.94% to 18.96%.
+- **Seasonality:** July and August are the strongest months for sales, while January is the weakest. August ranks first in profit, followed by July. November and January are among the weakest months for profit.
+- **Categories:** Electronics contributes 59.49% of sales but only 38.74% of profit (12.05% margin). Furniture contributes 37.19% of profit at a 28.22% margin.
+- **Regions:** South leads with 22.83% of sales and 22.69% of profit. Central has the highest regional margin (19.26%), while East has the lowest (17.74%).
+- **Discounts:** Deeper discounts do not consistently produce larger orders. The Very High band has the lowest average order value (₹40,729) and average profit (₹7,535), while margins across discounted groups remain relatively stable (18.38% to 18.74%).
 - **Customers:** Ages 25-44 drive about two-thirds of valid-age sales. Only 2.12% of customers are repeat buyers.
-- **Operations:** About 14.6% of orders are returned, with little variation by category. Shipping time shows no link to satisfaction.
+- **Operations:** About 14.57% of orders are returned, with little variation by category. Shipping time shows no link to satisfaction.
 
 <br/>
 
@@ -94,86 +95,135 @@ The business generated **₹264.27M in sales** and **₹49.52M in profit** (18.7
 
 | Year | Orders | Sales (₹M) | Profit (₹M) | Margin | Sales YoY |
 | ---- | ------ | ---------- | ----------- | ------ | --------- |
-| 2020 | 804    | 41.06      | 7.99        | 19.45% | N/A       |
-| 2021 | 836    | 57.65      | 11.25       | 19.51% | +40.41%   |
-| 2022 | 883    | 50.35      | 9.57        | 19.01% | -12.66%   |
-| 2023 | 856    | 64.53      | 11.40       | 17.66% | +28.17%   |
-| 2024 | 821    | 50.69      | 9.32        | 18.38% | -21.45%   |
+| 2020 | 780    | 38.12      | 6.95        | 18.24% | N/A       |
+| 2021 | 814    | 46.14      | 8.28        | 17.94% | +21.05%   |
+| 2022 | 859    | 49.67      | 9.40        | 18.92% | +7.64%    |
+| 2023 | 829    | 46.89      | 8.89        | 18.96% | -5.59%    |
+| 2024 | 784    | 50.34      | 9.25        | 18.37% | +7.34%    |
 
-- **No steady growth:** sales alternate between rises and falls. Orders stay between 804 and 883 a year, so order value drives the changes.
-- **2023 had the most revenue but the thinnest margin:** profit grew 19.09% against 28.17% for sales.
-- **Seasonality (all years combined):** January is the top month (₹32.96M, 12.47% of sales), followed by April (10.74%) and August (10.48%). December is the weakest (₹13.79M, 5.22%).
-- **August is the profit leader** (₹5.76M, 20.80% margin) despite ranking 3rd in sales. November has the lowest margin (16.98%).
+- **No steady growth:** Sales increased from 2020 to 2022, declined in 2023, and recovered in 2024. Orders stayed between 780 and 859 a year. Sales peaked in 2024, while profit peaked in 2022.
+- **Seasonality (all years combined):** July is the top month (₹26.22M, 11.34% of sales), followed by August (10.93%) and June (10.65%). January is the weakest (₹12.93M, 5.59%).
+- **Sales vs. profit:** August ranks 1st in profit (₹4.84M) and 2nd in sales (10.93%), while July ranks 1st in sales (11.34%) and 2nd in profit (₹4.62M). January ranks last in both sales (5.59%) and profit (₹2.37M). November ranks 11th in profit (₹2.46M).
+
+<br/>
 
 ### Product and Regional Performance
 
+<table> <tr> <td valign="top">
+
 | Category    | Sales share | Profit share | Margin |
 | ----------- | ----------- | ------------ | ------ |
-| Electronics | 58.90%      | 38.59%       | 12.28% |
-| Furniture   | 21.46%      | 32.32%       | 28.22% |
-| Sports      | 11.99%      | 14.12%       | 22.06% |
-| Clothing    | 4.38%       | 8.44%        | 36.16% |
-| Beauty      | 1.47%       | 3.53%        | 45.06% |
-| Books       | 1.43%       | 2.84%        | 37.21% |
-| Groceries   | 0.38%       | 0.16%        | 7.85%  |
+| Electronics | 59.49%      | 38.74%       | 12.05% |
+| Furniture   | 24.38%      | 37.19%       | 28.22% |
+| Sports      | 10.22%      | 12.22%       | 22.11% |
+| Clothing    | 2.88%       | 5.48%        | 35.26% |
+| Beauty      | 1.67%       | 4.07%        | 45.08% |
+| Books       | 0.99%       | 2.14%        | 40.02% |
+| Groceries   | 0.37%       | 0.16%        | 8.01%  |
 
-- **Top sellers do not earn the best margins.** Electronics, Furniture, and Sports make up 92.35% of sales. The highest margins (Beauty, Books, Clothing) sit in categories under 5% of sales each.
-- **Regions:** South ranks 1st in sales (₹73.52M) and profit (₹13.26M). Central ranks 5th in sales but has the best margin (20.37%). Region matters far less for margin than category does.
-- **Top products:** 14 of the 15 top-3 regional products are Electronics, at margins of 10.96% to 13.72%, below the 18.74% overall margin. The exception is North's Tennis Racket (21.96%).
-- **South's Tablet** sells ₹20.83M, about 2.9x the next South product.
+</td> <td valign="top">
+
+| Region  | Sales (₹M) | Profit (₹M) | Margin |
+| ------- | ---------- | ----------- | ------ |
+| South   | 52.77      | 9.70        | 18.39% |
+| West    | 47.62      | 8.79        | 18.47% |
+| East    | 47.40      | 8.41        | 17.74% |
+| North   | 45.18      | 8.51        | 18.83% |
+| Central | 38.18      | 7.35        | 19.26% |
+
+</td> </tr> </table>
+
+- **Top sellers do not earn the best margins.** Electronics, Furniture, and Sports make up 94.09% of sales. The highest margins (Beauty, Books, Clothing) belong to categories contributing less than 3% of sales each.
+- **Regions:** South ranks 1st in sales (₹52.77M) and profit (₹9.70M). Central ranks 5th in sales and profit but has the best margin (19.26%) out of every region.
+
+| Region      | Top 1                                                           | Top 2                                                           | Top 3                                                           |
+| ----------- | --------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Central** | **Smartphone** (Electronics)<br>Sales: ₹5.50M<br>Profit: ₹0.74M | **Laptop** (Electronics)<br>Sales: ₹3.95M<br>Profit: ₹0.44M     | **Camera** (Electronics)<br>Sales: ₹3.21M<br>Profit: ₹0.36M     |
+| **East**    | **Headphones** (Electronics)<br>Sales: ₹6.63M<br>Profit: ₹0.73M | **Smartwatch** (Electronics)<br>Sales: ₹6.37M<br>Profit: ₹0.71M | **Smartphone** (Electronics)<br>Sales: ₹5.12M<br>Profit: ₹0.64M |
+| **North**   | **Laptop** (Electronics)<br>Sales: ₹5.73M<br>Profit: ₹0.71M     | **Camera** (Electronics)<br>Sales: ₹5.53M<br>Profit: ₹0.68M     | **Headphones** (Electronics)<br>Sales: ₹3.89M<br>Profit: ₹0.46M |
+| **South**   | **Headphones** (Electronics)<br>Sales: ₹7.29M<br>Profit: ₹0.92M | **Smartwatch** (Electronics)<br>Sales: ₹6.85M<br>Profit: ₹0.90M | **Laptop** (Electronics)<br>Sales: ₹6.68M<br>Profit: ₹0.79M     |
+| **West**    | **Laptop** (Electronics)<br>Sales: ₹5.97M<br>Profit: ₹0.65M     | **Tablet** (Electronics)<br>Sales: ₹5.85M<br>Profit: ₹0.72M     | **Headphones** (Electronics)<br>Sales: ₹4.95M<br>Profit: ₹0.57M |
+
+- **Top seller per region:** Smartphone (Central), Headphones (East), Laptop (North), Headphones (South), and Laptop (West). The top 3 in each region:
+  - **Central:** Smartphone (₹5.50M sales, ₹0.74M profit), Laptop (₹3.95M, ₹0.44M), Camera (₹3.21M, ₹0.36M)
+  - **East:** Headphones (₹6.63M sales, ₹0.73M profit), Smartwatch (₹6.37M, ₹0.71M), Smartphone (₹5.12M, ₹0.64M)
+  - **North:** Laptop (₹5.73M sales, ₹0.71M profit), Camera (₹5.53M, ₹0.68M), Headphones (₹3.89M, ₹0.46M)
+  - **South:** Headphones (₹7.29M sales, ₹0.92M profit), Smartwatch (₹6.85M, ₹0.90M), Laptop (₹6.68M, ₹0.79M)
+  - **West:** Laptop (₹5.97M sales, ₹0.65M profit), Tablet (₹5.85M, ₹0.72M), Headphones (₹4.95M, ₹0.57M)
+- **Margins:** All 15 listed products are Electronics, with margins ranging from 10.94% to 13.48%, below the 18.50% overall margin.
+
+<br/>
 
 ### Discounts
 
 | Discount band      | Orders | Avg order value (₹) | Margin | Avg profit (₹) |
 | ------------------ | ------ | ------------------- | ------ | -------------- |
-| Low (1-10%)        | 1,031  | 63,274              | 19.26% | 12,187         |
-| Medium (11-20%)    | 945    | 61,669              | 18.91% | 11,664         |
-| High (21-30%)      | 1,022  | 63,931              | 18.82% | 12,031         |
-| Very High (31-40%) | 1,023  | 41,834              | 19.60% | 8,198          |
+| None               | 40     | 123,197             | 15.71% | 19,350         |
+| Low (1-10%)        | 996    | 61,570              | 18.43% | 11,345         |
+| Medium (11-20%)    | 907    | 63,024              | 18.74% | 11,811         |
+| High (21-30%)      | 1,001  | 57,170              | 18.38% | 10,510         |
+| Very High (31-40%) | 988    | 40,729              | 18.50% | 7,535          |
+| Missing            | 134    | 76,726              | 19.57% | 15,014         |
 
-- **Deeper discounts did not produce bigger orders:** average order value is flat from Low to High, and units per order fall from 8.24 to 6.49 across the four bands.
-- **Margin barely changes** (18.82% to 19.60%), but the Very High band earns about a third less profit per order.
-- The "None" band (44 orders) and the 135 orders with no discount value are excluded from the comparison. See Limitations.
+- **Deeper discounts did not produce bigger orders:** Among discounted groups, average order value is highest in the Medium band (₹63,024), then falls to ₹40,729 in the Very High band. Average quantity does not consistently increase with discount depth, ranging from 5.30 to 5.64 units.
+- **Margins remain relatively stable:** Margins across discounted groups range from 18.38% to 18.74%. However, the Very High band has the lowest average profit per order (₹7,535), compared with ₹11,811 in the Medium band.
+- **Non-discounted and missing records:** The None band contains only 40 orders, so its high average order value should be interpreted cautiously. Another 134 orders have missing discount values. Both groups are retained for context but excluded from comparisons of discount effectiveness.
+
+<br/>
 
 ### Customer Segments
 
-- **Gender:** Male leads at ₹92.99M (35.19% of sales), then Female (32.47%) and Other (32.34%). The gaps are small, and Male's lead comes from larger orders (₹66,041 vs. ₹62,502 for Female).
-- **Age (valid ages only):** 35-44 is the top group at ₹75.76M with the highest average order value (₹64,478). 25-34 has the most orders (1,256) but lower order value (₹55,685). Together they are 65.03% of valid-age orders.
-- **Smallest groups:** 55+ has 183 orders (4.90%) and 18-24 has 500 (13.38%).
-- **Repeat buyers:** only 87 of 4,112 customers (2.12%) ordered more than once.
+| Gender | Sales (₹M) | Sales share | Profit (₹M) | Avg order value (₹) |
+| ------ | ---------- | ----------- | ----------- | ------------------- |
+| Other  | 82.56      | 35.71%      | 15.05       | 60,572              |
+| Male   | 81.33      | 35.18%      | 14.58       | 59,367              |
+| Female | 67.27      | 29.10%      | 13.14       | 50,466              |
+
+- **Gender:** Other leads with ₹82.56M (35.71% of sales), narrowly ahead of Male at ₹81.33M (35.18%). Female contributes ₹67.27M (29.10%). Other and Male together account for 70.89% of sales. Female has the lowest average order value (₹50,466), compared with ₹60,572 for Other and ₹59,367 for Male.
+
+| Age group | Orders | Order share | Sales (₹M) | Profit (₹M) |
+| --------- | ------ | ----------- | ---------- | ----------- |
+| 18–24     | 485    | 13.41%      | 30.54      | 5.61        |
+| 25–34     | 1,203  | 33.27%      | 66.68      | 12.10       |
+| 35–44     | 1,142  | 31.58%      | 67.25      | 12.74       |
+| 45–54     | 605    | 16.73%      | 30.58      | 6.14        |
+| 55+       | 181    | 5.01%       | 10.42      | 1.73        |
+
+- **Age (valid ages and quantities only):** 35–44 generates the highest sales (₹67.25M) and profit (₹12.74M), while 25–34 has the most orders (1,203, or 33.27%). Together, these groups account for 64.85% of valid-age orders.
+- **Repeat buyers:** 79 of 3,986 customers (1.98%) placed more than one order.
+
+<br/>
 
 ### Returns and Satisfaction
 
-- **Return rate by category** ranges from 13.52% (Books) to 15.79% (Electronics), with 14.57% overall. The 2.27-point spread is small.
-- **Shipping time and satisfaction:** average ratings are 3.09 (0-2 days), 2.99 (3-5), 3.00 (6-8), and 3.01 (9-10). There is no clear relationship.
+| Order Status | Total Orders | Rated Orders | Avg. Satisfaction |
+| ------------ | -----------: | -----------: | ----------------: |
+| Returned     |          612 |          552 |              2.46 |
+| Cancelled    |          346 |          325 |              2.92 |
+| Pending      |          184 |          171 |              3.09 |
+| Delivered    |        2,731 |        2,503 |              3.13 |
+| Shipped      |          327 |          303 |              3.16 |
+
+- **Returns and satisfaction:** Returned orders have the lowest average satisfaction (2.46), compared with 3.13 for delivered orders. This suggests an association between returns and lower customer satisfaction.
+- **Return rate by category:** Return rates range from 13.52% (Books) to 15.79% (Electronics), with a 14.57% overall rate. Sports and Electronics have relatively high return rates and lower satisfaction ratings.
+- **Shipping time and satisfaction:** Average satisfaction remains relatively consistent across shipping bands (2.99–3.09), showing no clear relationship between shipping duration and customer satisfaction.
 
 <br/>
 
 ## Recommendations
 
-| Priority   | Recommendation                                          | Supporting Insight                                                                     | Suggested Action                                                                              | Related Team           |
-| ---------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------- |
-| **High**   | **Improve Electronics margin**                          | Electronics is 58.90% of sales but earns a 12.28% margin.                              | Review supplier cost, pricing, and discounting on top products such as Tablet and Smartphone. | Finance / Pricing      |
-| **High**   | **Investigate the 2023 margin dip and 2024 sales drop** | Margin fell to 17.66% in 2023, and sales fell 21.45% in 2024 on flat order counts.     | Break down order value and product mix by year to find the cause.                             | Finance                |
-| **Medium** | **Grow Furniture**                                      | It earns 32.32% of profit at a 28.22% margin.                                          | Expand range and promotion, and track share of sales.                                         | Merchandising          |
-| **Medium** | **Re-test deep discounts**                              | The 31-40% band shows lower order value, fewer units, and the lowest profit per order. | Cap discounts and A/B test against the 11-30% range.                                          | Marketing              |
-| **Medium** | **Plan around seasonality**                             | January and April to August are strong, October to December weak.                      | Align stock and campaigns, including off-season offers.                                       | Operations / Marketing |
-| **Low**    | **Build repeat-purchase incentives**                    | Only 2.12% of customers reorder.                                                       | Pilot a loyalty program after confirming `customer_id` reliability.                           | Marketing              |
-
-**Next steps for analysis**
-
-- Break down the 2023 and 2024 changes by category and region.
-- Measure returned revenue by category, not just return counts.
-- Check whether `customer_id` reliably identifies repeat customers.
+| Priority   | Recommendation                                            | Supporting Insight                                                                                                            | Suggested Action                                                                                                                                                  | Related Team                  |
+| ---------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| **High**   | **Improve Electronics profitability**                     | Electronics contributes 59.49% of sales but only 38.74% of profit, with a 12.05% margin.                                      | Review supplier costs, pricing strategies, and discount policies for high-selling products such as Headphones, Laptops, and Smartphones.                          | Finance / Sales               |
+| **High**   | **Investigate sales and profit fluctuations**             | Sales declined 5.59% in 2023 before recovering 7.34% in 2024, while profit peaked in 2022.                                    | Examine changes in product mix, order value, and regional performance across years to identify factors behind the fluctuations.                                   | Finance / Sales               |
+| **Medium** | **Reassess deep discount strategies**                     | The 31–40% discount band has the lowest average order value (₹40,729) and average profit (₹7,535) among discounted groups.    | Review the effectiveness of deeper discounts and test alternative discount levels, particularly the 11–20% range, against comparable customer and product groups. | Marketing / Finance           |
+| **Medium** | **Investigate product returns and customer satisfaction** | Electronics has the highest category return rate (15.79%), while returned orders have the lowest average satisfaction (2.46). | Examine return reasons for high-return categories and review product descriptions, quality checks, and fulfillment processes.                                     | Operations / Customer Service |
+| **Low**    | **Strengthen customer retention**                         | Only 79 of 3,986 customers (1.98%) placed more than one order.                                                                | Validate customer records and explore targeted retention campaigns or loyalty incentives to encourage repeat purchases.                                           | Marketing / CRM               |
 
 <br/>
 
 ## Limitations and Caveats
 
-- **Synthetic data:** the dataset is generated for practice, so patterns (flat relationships, an even split of "Other" gender, discounts evenly spread) illustrate method rather than real retail behavior.
-- **All order statuses included:** Cancelled, Pending, and Returned orders are counted in sales and profit, which overstates realized revenue.
-- **Invalid quantities retained:** 26 orders with invalid quantities (0.62% of orders) stay in the totals. The "None" discount band has only 44 orders and an average order value of ₹507,782, about 8x the other bands, which suggests extreme values, so it is not used for comparison.
-- **Margin definition:** margin is total profit divided by total sales, not an average of per-order margins.
-- **Excluded rows:** about 11% of orders lack a valid age, so age results cover 3,738 of 4,200 orders. Discount and satisfaction results exclude rows with missing values.
-- **Association only:** the data cannot show whether discounts, shipping speed, or other factors cause the differences observed.
-- **Customer IDs:** the 2.12% repeat rate is low enough that IDs may not track real customers.
+- **Synthetic data:** The dataset is generated for practice, so observed patterns may not reflect actual retail behavior. Findings demonstrate analytical methods rather than real business performance.
+- **Order status and revenue interpretation:** Cancelled, Pending, and Returned orders are included in the sales and profit analyses. Therefore, reported figures may not represent realized revenue or finalized profit.
+- **Data exclusions:** Records with missing or invalid values are excluded from relevant analyses, particularly those involving quantities, discounts, customer ages, and shipping times. This may affect the representativeness of certain findings.
