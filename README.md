@@ -12,25 +12,9 @@ The analysis focuses on the following areas:
 - **Operations**: return rates by product category and whether shipping time relates to customer satisfaction.
 
 The Kaggle dataset can be found [here](https://www.kaggle.com/datasets/satyakidas07/retail-sales-dataset)  
-The SQL files are in the [`sql`](sql/) folder (see [Query Showcase](#query-showcase)).
 
 > [!NOTE]
 > The dataset is synthetic and was created for practice, so the findings demonstrate the analysis approach rather than real retail performance.
-
-<br/>
-
-## Query Showcase
-
-| File                                                                                                    | Purpose                                                        |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| [`null and duplicates.sql`](<sql/data prep/null and duplicates.sql>)                                    | Counts null/blank values per column and finds duplicate orders |
-| [`data quality check.sql`](<sql/data prep/data quality check.sql>)                                      | Checks categorical values, numeric ranges, and date formats    |
-| [`data cleaning.sql`](<sql/data prep/data cleaning.sql>)                                                | Builds the `sales_clean` table                                 |
-| [`trend analysis.sql`](<sql/analysis/trend analysis.sql>)                                               | Q1: yearly and monthly sales and profit                        |
-| [`product analysis.sql`](<sql/analysis/product analysis.sql>)                                           | Q2: category, region, and top products                         |
-| [`discount analysis.sql`](<sql/analysis/discount analysis.sql>)                                         | Q3: margin and order value by discount band                    |
-| [`customer analysis.sql`](<sql/analysis/customer analysis.sql>)                                         | Q4: gender, age group, and repeat buyers                       |
-| [`return rate and satisfaction analysis.sql`](<sql/analysis/return rate and satisfaction analysis.sql>) | Q5: return rate and shipping time vs. satisfaction             |
 
 <br/>
 
@@ -52,26 +36,7 @@ Each record is one order. The raw table (`retail.sales`) has 21 columns; the cle
 | `days_to_ship`                                                                 | Days taken to ship                                                |
 | `age_status`, `quantity_status`, `days_to_ship_status`, `shipping_cost_status` | Added flags: Valid, Missing, Invalid (and Underage for age)       |
 
-<br/>
-
-## Data Preparation
-
-The raw data was cleaned in BigQuery and saved as `sales_clean`. Counts below are from the raw table, before deduplication.
-
-| Issue                                                     | Rows affected   | Treatment                                    |
-| --------------------------------------------------------- | --------------- | -------------------------------------------- |
-| Fully empty rows                                          | 30              | Removed                                      |
-| Exact duplicate orders                                    | 80              | Removed                                      |
-| Three date formats (YYYY-MM-DD, DD/MM/YYYY, MMM DD, YYYY) | all             | Parsed to `DATE`                             |
-| Inconsistent `gender`                                     | n/a             | Standardized to Male, Female, Other          |
-| Inconsistent `order_status` casing                        | n/a             | Standardized with `INITCAP`                  |
-| Missing `age` / `quantity` / `days_to_ship`               | 130 / 110 / 100 | Kept as NULL, flagged `Missing`              |
-| Missing `discount_pct` / `customer_satisfaction`          | 137 / 348       | Kept as NULL, excluded from related analyses |
-| Invalid `age` (≤ 0 or > 100)                              | 26              | Kept, flagged `Invalid`                      |
-| Underage `age` (1-17)                                     | 320             | Kept, flagged `Underage`                     |
-| Invalid `quantity` (≤ 0 or > 100)                         | 26              | Kept, flagged `Invalid`                      |
-| Negative `shipping_cost`                                  | 2               | Kept, flagged `Invalid`                      |
-| Invalid `days_to_ship` (< 0 or > 21)                      | 11              | Kept, flagged `Invalid`                      |
+Data cleaning was performed in BigQuery before analysis. See [Appendix A: Data Preparation](#appendix-a-data-preparation) for the issues found and how each was handled, and [Appendix B: Query Showcase](#appendix-b-query-showcase) for the SQL files.
 
 <br/>
 
@@ -227,3 +192,40 @@ The business generated **₹231.16M in sales** and **₹42.76M in profit** (18.5
 - **Synthetic data:** The dataset is generated for practice, so observed patterns may not reflect actual retail behavior. Findings demonstrate analytical methods rather than real business performance.
 - **Order status and revenue interpretation:** Cancelled, Pending, and Returned orders are included in the sales and profit analyses. Therefore, reported figures may not represent realized revenue or finalized profit.
 - **Data exclusions:** Records with missing or invalid values are excluded from relevant analyses, particularly those involving quantities, discounts, customer ages, and shipping times. This may affect the representativeness of certain findings.
+
+<br/>
+
+## Appendix A: Data Preparation
+
+The raw data was cleaned in BigQuery and saved as `sales_clean`. Counts below are from the raw table, before deduplication.
+
+| Issue                                                     | Rows affected   | Treatment                                    |
+| --------------------------------------------------------- | --------------- | -------------------------------------------- |
+| Fully empty rows                                          | 30              | Removed                                      |
+| Exact duplicate orders                                    | 80              | Removed                                      |
+| Three date formats (YYYY-MM-DD, DD/MM/YYYY, MMM DD, YYYY) | all             | Parsed to `DATE`                             |
+| Inconsistent `gender`                                     | n/a             | Standardized to Male, Female, Other          |
+| Inconsistent `order_status` casing                        | n/a             | Standardized with `INITCAP`                  |
+| Missing `age` / `quantity` / `days_to_ship`               | 130 / 110 / 100 | Kept as NULL, flagged `Missing`              |
+| Missing `discount_pct` / `customer_satisfaction`          | 137 / 348       | Kept as NULL, excluded from related analyses |
+| Invalid `age` (≤ 0 or > 100)                              | 26              | Kept, flagged `Invalid`                      |
+| Underage `age` (1-17)                                     | 320             | Kept, flagged `Underage`                     |
+| Invalid `quantity` (≤ 0 or > 100)                         | 26              | Kept, flagged `Invalid`                      |
+| Negative `shipping_cost`                                  | 2               | Kept, flagged `Invalid`                      |
+| Invalid `days_to_ship` (< 0 or > 21)                      | 11              | Kept, flagged `Invalid`                      |
+
+
+<br/>
+
+## Appendix B: Query Showcase
+
+| File                                                                                                    | Purpose                                                        |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [`null and duplicates.sql`](<sql/data prep/null and duplicates.sql>)                                    | Counts null/blank values per column and finds duplicate orders |
+| [`data quality check.sql`](<sql/data prep/data quality check.sql>)                                      | Checks categorical values, numeric ranges, and date formats    |
+| [`data cleaning.sql`](<sql/data prep/data cleaning.sql>)                                                | Builds the `sales_clean` table                                 |
+| [`trend analysis.sql`](<sql/analysis/trend analysis.sql>)                                               | Q1: yearly and monthly sales and profit                        |
+| [`product analysis.sql`](<sql/analysis/product analysis.sql>)                                           | Q2: category, region, and top products                         |
+| [`discount analysis.sql`](<sql/analysis/discount analysis.sql>)                                         | Q3: margin and order value by discount band                    |
+| [`customer analysis.sql`](<sql/analysis/customer analysis.sql>)                                         | Q4: gender, age group, and repeat buyers                       |
+| [`return rate and satisfaction analysis.sql`](<sql/analysis/return rate and satisfaction analysis.sql>) | Q5: return rate and shipping time vs. satisfaction             |
