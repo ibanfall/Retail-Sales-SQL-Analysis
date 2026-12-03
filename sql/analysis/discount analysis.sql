@@ -20,6 +20,7 @@ WITH sales_discount_bands AS (
       ELSE 'Unknown'
     END AS discount_band
   FROM `retail.sales_clean`
+  WHERE quantity_status = 'Valid'
 )
 SELECT
   discount_band,

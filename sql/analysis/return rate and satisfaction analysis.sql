@@ -3,10 +3,21 @@ SELECT
   product_category AS category,  
   COUNT(*) AS total_orders,
   COUNTIF(order_status = 'Returned') AS return_count,
-  FORMAT('%.2F%%', 100 * (SAFE_DIVIDE (COUNTIF(order_status = 'Returned'), COUNT(*)))) AS return_rate
+  FORMAT('%.2F%%', 100 * (SAFE_DIVIDE (COUNTIF(order_status = 'Returned'), COUNT(*)))) AS return_rate,
+  ROUND(AVG(customer_satisfaction), 2) AS avg_satisfaction
 FROM `retail.sales_clean`
 GROUP BY category
 ORDER BY return_rate DESC;
+
+-- order status satisfaction comparison
+SELECT
+  order_status,
+  COUNT(*) AS total_orders,
+  COUNT(customer_satisfaction) AS rated_orders,
+  ROUND(AVG(customer_satisfaction), 2) AS avg_satisfaction
+FROM `retail.sales_clean`
+GROUP BY order_status
+ORDER BY avg_satisfaction;
 
 -- shipping days distribution check
 SELECT days_to_ship, COUNT(*) AS row_count
@@ -36,4 +47,3 @@ SELECT
 FROM shipping_bands
 GROUP BY shipping_band
 ORDER BY shipping_band;
-

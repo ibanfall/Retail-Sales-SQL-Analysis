@@ -7,6 +7,7 @@ WITH monthly AS (
     SUM(sales_amount) AS sales,
     SUM(profit) AS profit
   FROM `retail.sales_clean`
+  WHERE quantity_status = 'Valid'
   GROUP BY month_num, month_name
 )
 SELECT
@@ -22,13 +23,14 @@ FROM monthly
 ORDER BY month_num;
 
 -- yearly trend
-WITH monthly AS (
+WITH yearly AS (
   SELECT
     EXTRACT(YEAR FROM order_date) AS year,    
     COUNT(DISTINCT order_id) AS orders,
     SUM(sales_amount) AS sales,
     SUM(profit) AS profit
   FROM `retail.sales_clean`
+  WHERE quantity_status = 'Valid'
   GROUP BY year
 ),
 with_prev AS (
@@ -36,7 +38,7 @@ with_prev AS (
     *,
     LAG(sales) OVER (ORDER BY year) AS prev_sales,
     LAG(profit) OVER (ORDER BY year) AS prev_profit
-  FROM monthly
+  FROM yearly
 )
 SELECT
   year,  
@@ -45,8 +47,8 @@ SELECT
   FORMAT("%'.2f", profit) AS profit,
   FORMAT('%.2f%%', 100 * profit / sales) AS profit_margin,
   IF(prev_sales IS NULL, 'N/A',
-     FORMAT('%.2f%%', 100 * (sales - prev_sales) / prev_sales)) AS sales_mom_growth,
+     FORMAT('%.2f%%', 100 * (sales - prev_sales) / prev_sales)) AS sales_yoy_growth,
   IF(prev_profit IS NULL, 'N/A',
-     FORMAT('%.2f%%', 100 * (profit - prev_profit) / prev_profit)) AS profit_mom_growth
+     FORMAT('%.2f%%', 100 * (profit - prev_profit) / prev_profit)) AS profit_yoy_growth
 FROM with_prev
 ORDER BY year;

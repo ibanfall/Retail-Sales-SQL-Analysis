@@ -5,6 +5,7 @@ WITH category_perf AS (
     SUM(sales_amount) AS sales,
     SUM(profit) AS profit
   FROM `retail.sales_clean`
+  WHERE quantity_status = 'Valid'
   GROUP BY category
 )
 SELECT
@@ -29,6 +30,7 @@ WITH regional_perf AS (
     SUM(sales_amount) AS sales,
     SUM(profit) AS profit
   FROM `retail.sales_clean`
+  WHERE quantity_status = 'Valid'
   GROUP BY region
 )
 SELECT
@@ -55,6 +57,7 @@ WITH product_region AS (
     SUM(sales_amount) AS regional_sales,
     SUM(profit) AS regional_profit
   FROM `retail.sales_clean`
+  WHERE quantity_status = 'Valid'
   GROUP BY product, category, region
 ),
 product_rank AS (

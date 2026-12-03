@@ -6,6 +6,7 @@ SELECT
   FORMAT("%'.2f", SUM(profit)) AS profit,
   FORMAT("%'.2f", AVG(sales_amount)) AS avg_order_value  
 FROM `retail.sales_clean`
+WHERE quantity_status = 'Valid'
 GROUP BY gender
 ORDER BY sales;
 
@@ -30,7 +31,7 @@ WITH customer_age AS (
       ELSE 'Unknown'
     END AS age_groups    
   FROM `retail.sales_clean`
-  WHERE age_status = 'Valid'  
+  WHERE quantity_status = 'Valid' and age_status = 'Valid'  
 )
 SELECT 
   age_groups,
@@ -50,6 +51,7 @@ WITH customer_orders AS (
     customer_id,
     COUNT(DISTINCT order_id) as orders
   FROM `retail.sales_clean`
+  WHERE quantity_status = 'Valid'
   GROUP BY customer_id   
 )
 SELECT
